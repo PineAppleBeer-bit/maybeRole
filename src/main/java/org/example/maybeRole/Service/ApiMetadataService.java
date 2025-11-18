@@ -61,6 +61,7 @@ public class ApiMetadataService {
     private final ParseOpenApi parseOpenApi;
     private final ApiMetadataCacheService cacheService;
     private final MaybeRoleSecurityProperties securityProperties;
+    private final MaybeRoleOAuth2TokenProvider tokenProvider;
 
     /**
      * 构造函数，注入必要的依赖
@@ -74,12 +75,14 @@ public class ApiMetadataService {
                               DiscoveryClient discoveryClient,
                               ParseOpenApi parseOpenApi,
                               ApiMetadataCacheService cacheService,
-                              MaybeRoleSecurityProperties securityProperties) {
+                              MaybeRoleSecurityProperties securityProperties,
+                              MaybeRoleOAuth2TokenProvider tokenProvider) {
         this.restTemplate = restTemplate;
         this.discoveryClient = discoveryClient;
         this.parseOpenApi = parseOpenApi;
         this.cacheService = cacheService;
         this.securityProperties = securityProperties;
+        this.tokenProvider = tokenProvider;
     }
 
     /**
@@ -246,9 +249,13 @@ public class ApiMetadataService {
     }
 
     /**
-     * 构建携带安全访问密钥的请求头
+     * 构建访问下游服务时需要的请求头
+     * <p>
+     * 优先写入 maybe-role 自定义的共享密钥，其次尝试从 OAuth2 TokenProvider
+     * 获取 access token 并写入 Authorization 头，确保兼容同时开启密钥互通和
+     * OAuth 保护的服务。
      *
-     * @return HttpHeaders
+     * @return HttpHeaders 包含必要认证信息的请求头
      */
     @NonNull
     private HttpHeaders buildSecurityHeaders() {
@@ -262,6 +269,12 @@ public class ApiMetadataService {
             String sharedKey = securityProperties.getSharedKey();
             headers.add(Objects.requireNonNull(headerName, "headerName"),
                     Objects.requireNonNull(sharedKey, "sharedKey"));
+        }
+        if (tokenProvider != null) {
+            String accessToken = tokenProvider.getAccessToken();
+            if (StringUtils.hasText(accessToken)) {
+                headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
+            }
         }
         return headers;
     }

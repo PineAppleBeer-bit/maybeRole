@@ -34,6 +34,12 @@ public class MaybeRoleAccessKeyFilter extends OncePerRequestFilter {
         this.securityProperties = securityProperties;
     }
 
+    /**
+     * 判断是否需要对当前请求执行过滤逻辑
+     *
+     * @param request 当前请求对象
+     * @return true 表示跳过过滤（未启用、无密钥或未命中受保护路径）
+     */
     @Override
     protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
         if (securityProperties == null
@@ -59,6 +65,15 @@ public class MaybeRoleAccessKeyFilter extends OncePerRequestFilter {
         return true;
     }
 
+    /**
+     * 对命中的受保护路径执行密钥校验逻辑
+     *
+     * @param request 当前请求
+     * @param response 响应对象
+     * @param filterChain 过滤器链
+     * @throws ServletException servlet异常
+     * @throws IOException IO异常
+     */
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request,
                                     @NonNull HttpServletResponse response,

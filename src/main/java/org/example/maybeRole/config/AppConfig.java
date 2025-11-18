@@ -20,7 +20,7 @@ import java.time.Duration;
  * @author maybe-role
  */
 @Configuration
-@EnableConfigurationProperties(MaybeRoleSecurityProperties.class)
+@EnableConfigurationProperties({MaybeRoleSecurityProperties.class, MaybeRoleOAuth2Properties.class})
 public class AppConfig {
     
     /**
