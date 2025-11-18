@@ -17,13 +17,20 @@ import java.util.Map;
 
 /**
  * OpenAPI规范解析工具类
- * 用于将OpenAPI（Swagger）规范解析为内部的ApiInfo对象列表 +
+ * 用于将OpenAPI（Swagger）规范解析为内部的ApiInfo对象列表
+ * 
+ * 该工具类负责解析从各微服务获取的OpenAPI/Swagger文档，将其转换为统一的内部数据结构
+ * 便于系统统一管理和使用各服务的API信息
+ * 
  * @author maybe-role
  */
 public class ParseOpenApi {
     
     /**
      * 解析OpenAPI规范，提取所有接口信息
+     * 
+     * 该方法遍历OpenAPI文档中的所有路径和HTTP方法，将每个接口的详细信息
+     * （包括路径、方法、参数、响应等）提取并封装为ApiInfo对象列表
      * 
      * @param openApi OpenAPI对象，包含完整的API规范信息
      * @param serviceName 服务名称，用于标识接口所属的服务

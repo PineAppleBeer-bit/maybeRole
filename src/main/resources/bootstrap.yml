@@ -1,30 +1,42 @@
 spring:
+  # 配置激活的环境
   profiles:
     active: dev
+  # 应用程序名称，用于服务注册与发现
   application:
     name: role-service
+  # 主要配置，允许Bean定义覆盖
   main:
     allow-bean-definition-overriding: true
+  # 云服务相关配置
   cloud:
+    # Nacos服务发现配置
     nacos:
       discovery:
+        # Nacos服务器地址
         server-addr: localhost:8848
+        # 分组名称
         group: OnlyFun
+        # 命名空间ID
         namespace: 05159c6e-ae4c-436d-89eb-0f24f181bf88
+      # Nacos配置中心配置
       config:
+        # 命名空间ID
         namespace: 05159c6e-ae4c-436d-89eb-0f24f181bf88
+        # Nacos服务器地址
         server-addr: localhost:8848
+        # 配置文件扩展名
         file-extension: yml
+        # 分组名称
         group: dev
+        # 编码格式
         encode: GBK
+# MyBatis-Plus配置
 mybatis-plus:
   configuration:
-    #开启驼峰命名自动映射
+    # 开启驼峰命名自动映射，将数据库下划线命名转换为Java驼峰命名
     map-underscore-to-camel-case: true
-    #开启日志打印
+    # 开启日志打印，用于调试SQL语句
     log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
-  #扫描mapper文件
+  # 扫描mapper文件位置
   mapper-locations: classpath:mapper/*.xml
-
-
-

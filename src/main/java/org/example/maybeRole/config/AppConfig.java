@@ -17,6 +17,9 @@ import java.time.Duration;
  * 应用配置类
  * 用于配置Spring Bean，包括RestTemplate、ParseOpenApi等
  * 
+ * 该类负责配置应用程序所需的各种Bean，包括HTTP客户端、API解析器、
+ * CORS跨域支持以及安全过滤器等核心组件
+ * 
  * @author maybe-role
  */
 @Configuration
@@ -26,6 +29,9 @@ public class AppConfig {
     /**
      * 配置RestTemplate Bean
      * 用于HTTP请求，设置了连接超时和读取超时时间
+     * 
+     * RestTemplate是Spring提供的用于访问REST服务的工具类，
+     * 在本应用中主要用于访问其他微服务的OpenAPI文档
      * 
      * @param builder RestTemplateBuilder，Spring Boot提供的构建器
      * @return RestTemplate实例
@@ -44,6 +50,9 @@ public class AppConfig {
      * 配置ParseOpenApi Bean
      * OpenAPI解析工具类，用于解析Swagger/OpenAPI规范
      * 
+     * 该Bean用于解析从其他微服务获取的OpenAPI文档，
+     * 将其转换为内部统一的数据结构
+     * 
      * @return ParseOpenApi实例
      */
     @Bean
@@ -54,6 +63,9 @@ public class AppConfig {
     /**
      * 配置CORS跨域支持
      * 允许前端应用与后端服务进行跨域通信
+     * 
+     * 配置/api/**路径下的接口支持跨域访问，允许所有源、
+     * 指定的HTTP方法和所有请求头
      * 
      * @return WebMvcConfigurer实例
      */
@@ -73,6 +85,12 @@ public class AppConfig {
 
     /**
      * 密钥校验过滤器注册
+     * 
+     * 注册MaybeRoleAccessKeyFilter过滤器，用于保护API接口的安全访问
+     * 通过检查请求头中的密钥来验证请求的合法性
+     * 
+     * @param securityProperties 安全配置属性
+     * @return FilterRegistrationBean实例
      */
     @Bean
     public FilterRegistrationBean<MaybeRoleAccessKeyFilter> maybeRoleAccessKeyFilter(MaybeRoleSecurityProperties securityProperties) {

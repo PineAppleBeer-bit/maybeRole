@@ -113,10 +113,20 @@ public class ApiMetadataCacheService {
             this.cacheTime = System.currentTimeMillis();
         }
 
+        /**
+         * 获取API信息列表
+         * 
+         * @return API信息列表副本
+         */
         public List<ApiInfo> getApiInfos() {
             return new ArrayList<>(apiInfos); // 返回副本，防止外部修改
         }
 
+        /**
+         * 获取缓存时间戳
+         * 
+         * @return 缓存时间戳（毫秒）
+         */
         public long getCacheTime() {
             return cacheTime;
         }
@@ -342,4 +352,3 @@ public class ApiMetadataCacheService {
         clear();
     }
 }
-

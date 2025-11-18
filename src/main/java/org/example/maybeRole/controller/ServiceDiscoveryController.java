@@ -19,6 +19,11 @@ import java.util.Map;
  * 服务发现控制器
  * 提供RESTful接口，用于查询服务注册中心中的服务信息和API元数据缓存管理
  * 
+ * 该控制器提供了一系列RESTful接口，用于：
+ * 1. 查询服务注册中心中的服务列表和实例信息
+ * 2. 获取服务的API元数据信息
+ * 3. 管理API元数据缓存（刷新、查看统计信息等）
+ * 
  * @author maybe-role
  */
 @RestController

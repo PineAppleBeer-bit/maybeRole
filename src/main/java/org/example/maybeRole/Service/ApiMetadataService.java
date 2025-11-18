@@ -70,6 +70,8 @@ public class ApiMetadataService {
      * @param discoveryClient DiscoveryClient实例，用于服务发现
      * @param parseOpenApi OpenAPI解析工具类实例
      * @param cacheService 缓存服务实例，用于本地缓存管理
+     * @param securityProperties 安全配置属性
+     * @param tokenProvider OAuth2令牌提供者
      */
     public ApiMetadataService(RestTemplate restTemplate, 
                               DiscoveryClient discoveryClient,
@@ -278,6 +280,7 @@ public class ApiMetadataService {
         }
         return headers;
     }
+    
     /**
      * 核心方法：同步指定服务的接口元数据（获取→解析→存储到本地缓存）
      * 
