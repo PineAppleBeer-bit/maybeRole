@@ -1,6 +1,7 @@
 package org.example.maybeRole.Service;
 
 import io.swagger.v3.oas.models.OpenAPI;
+import lombok.extern.slf4j.Slf4j;
 import org.example.maybeRole.config.MaybeRoleSecurityProperties;
 import org.example.maybeRole.entity.ApiInfo;
 import org.example.maybeRole.utile.ParseOpenApi;
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
  * @author maybe-role
  */
 @Service
+@Slf4j
 public class ApiMetadataService {
     
     private static final Logger logger = LoggerFactory.getLogger(ApiMetadataService.class);
@@ -272,12 +274,14 @@ public class ApiMetadataService {
             headers.add(Objects.requireNonNull(headerName, "headerName"),
                     Objects.requireNonNull(sharedKey, "sharedKey"));
         }
+
         if (tokenProvider != null) {
             String accessToken = tokenProvider.getAccessToken();
             if (StringUtils.hasText(accessToken)) {
                 headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken);
             }
         }
+        log.info("Authorization header = {}", headers.getFirst(HttpHeaders.AUTHORIZATION));
         return headers;
     }
     
