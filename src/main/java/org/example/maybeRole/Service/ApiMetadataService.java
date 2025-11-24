@@ -3,6 +3,8 @@ package org.example.maybeRole.Service;
 import io.swagger.v3.oas.models.OpenAPI;
 import lombok.extern.slf4j.Slf4j;
 import org.example.maybeRole.config.MaybeRoleSecurityProperties;
+import org.example.maybeRole.entity.RuleContext;
+import org.example.maybeRole.entity.RuleEvaluationResult;
 import org.example.maybeRole.entity.ApiInfo;
 import org.example.maybeRole.utile.ParseOpenApi;
 import org.slf4j.Logger;
@@ -64,6 +66,7 @@ public class ApiMetadataService {
     private final ApiMetadataCacheService cacheService;
     private final MaybeRoleSecurityProperties securityProperties;
     private final MaybeRoleOAuth2TokenProvider tokenProvider;
+    private final RuleEngine ruleEngine;
 
     /**
      * 构造函数，注入必要的依赖
@@ -80,13 +83,15 @@ public class ApiMetadataService {
                               ParseOpenApi parseOpenApi,
                               ApiMetadataCacheService cacheService,
                               MaybeRoleSecurityProperties securityProperties,
-                              MaybeRoleOAuth2TokenProvider tokenProvider) {
+                              MaybeRoleOAuth2TokenProvider tokenProvider,
+                              RuleEngine ruleEngine) {
         this.restTemplate = restTemplate;
         this.discoveryClient = discoveryClient;
         this.parseOpenApi = parseOpenApi;
         this.cacheService = cacheService;
         this.securityProperties = securityProperties;
         this.tokenProvider = tokenProvider;
+        this.ruleEngine = ruleEngine;
     }
 
     /**
@@ -106,6 +111,11 @@ public class ApiMetadataService {
         // 参数校验：检查服务名称是否为空
         if (serviceName == null || serviceName.trim().isEmpty()) {
             throw new IllegalArgumentException("服务名称不能为空");
+        }
+
+        RuleEvaluationResult ruleResult = applyRules(serviceName, DEFAULT_SWAGGER_PATH, "GET");
+        if (ruleResult.isMatched() && "DENY".equalsIgnoreCase(ruleResult.getFinalDecision())) {
+            throw new RuntimeException("访问被规则引擎拒绝：" + ruleResult.getMessage());
         }
         
         logger.info("开始获取服务[{}]的API元数据", serviceName);
@@ -346,6 +356,11 @@ public class ApiMetadataService {
         if (serviceName == null || serviceName.trim().isEmpty()) {
             throw new IllegalArgumentException("服务名称不能为空");
         }
+
+        RuleEvaluationResult ruleResult = applyRules(serviceName, null, "GET");
+        if (ruleResult.isMatched() && "DENY".equalsIgnoreCase(ruleResult.getFinalDecision())) {
+            throw new RuntimeException("访问被规则引擎拒绝：" + ruleResult.getMessage());
+        }
         
         // 1. 尝试从缓存获取
         List<ApiInfo> apiInfos = cacheService.get(serviceName);
@@ -357,6 +372,18 @@ public class ApiMetadataService {
         // 2. 缓存中不存在，从服务注册中心获取并同步到缓存
         logger.info("缓存中不存在服务[{}]的API元数据，开始从服务注册中心获取", serviceName);
         return syncServiceApiMetadata(serviceName);
+    }
+
+    private RuleEvaluationResult applyRules(String serviceName, String apiPath, String method) {
+        if (ruleEngine == null) {
+            return new RuleEvaluationResult();
+        }
+        RuleContext context = RuleContext.builder()
+                .serviceName(serviceName)
+                .apiPath(apiPath)
+                .httpMethod(method)
+                .build();
+        return ruleEngine.evaluate(context);
     }
     
     /**

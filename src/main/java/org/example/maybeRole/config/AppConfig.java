@@ -1,6 +1,8 @@
 package org.example.maybeRole.config;
 
 import org.example.maybeRole.utile.ParseOpenApi;
+import org.example.maybeRole.Service.InMemoryRuleRepository;
+import org.example.maybeRole.Service.RuleRepository;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -99,5 +101,13 @@ public class AppConfig {
         registrationBean.setOrder(Integer.MIN_VALUE + 100);
         registrationBean.setName("maybeRoleAccessKeyFilter");
         return registrationBean;
+    }
+
+    /**
+     * 简单规则仓库实现，后续可替换为数据库/JPA实现
+     */
+    @Bean
+    public RuleRepository ruleRepository() {
+        return new InMemoryRuleRepository();
     }
 }
